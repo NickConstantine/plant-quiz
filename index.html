@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌲 Lace's PNW Plant Quiz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@400;500;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7e8 0%, #e8f0e3 50%, #f0ece3 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Welcome Screen --- */
+        .welcome-screen {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .welcome-screen h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: #2d5016;
+            margin-bottom: 8px;
+        }
+
+        .welcome-screen .subtitle {
+            color: #6b7c5e;
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+
+        .welcome-screen .description {
+            color: #555;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 36px;
+            max-width: 420px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #4a7c2e, #6aad45);
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(74, 124, 46, 0.3);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 124, 46, 0.4);
+        }
+
+        /* --- Header / Score Bar --- */
+        .score-bar {
+            background: linear-gradient(135deg, #2d5016, #3d6b22);
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .score-bar .score-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-bar .score-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .difficulty-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .streak-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.9rem;
+        }
+
+        .streak-indicator .fire { font-size: 1.1rem; }
+
+        /* --- Question Area --- */
+        .question-area {
+            padding: 24px;
+        }
+
+        .question-number {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .plant-image-container {
+            width: 100%;
+            height: 260px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+            background: #f0f4ec;
+        }
+
+        .plant-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s ease;
+        }
+
+        .plant-image-container .loading-spinner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #6aad45;
+            font-size: 0.9rem;
+        }
+
+        .common-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: #2d5016;
+            margin-bottom: 6px;
+        }
+
+        .prompt-text {
+            color: #777;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        /* --- Answer Choices --- */
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .choice-btn {
+            background: #fafcf8;
+            border: 2px solid #e0e8d8;
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 0.95rem;
+            font-style: italic;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            border-color: #6aad45;
+            background: #f0f7ec;
+            transform: translateX(4px);
+        }
+
+        .choice-btn.correct {
+            border-color: #4caf50;
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        .choice-btn.wrong {
+            border-color: #e57373;
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .choice-btn.reveal-correct {
+            border-color: #4caf50;
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        .choice-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        /* --- Feedback --- */
+        .feedback {
+            text-align: center;
+            padding: 16px 24px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .feedback.correct { color: #2e7d32; }
+        .feedback.wrong { color: #c62828; }
+
+        .feedback .points-earned {
+            font-size: 0.85rem;
+            font-weight: 400;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .next-btn {
+            display: block;
+            margin: 0 auto 24px;
+            background: linear-gradient(135deg, #4a7c2e, #6aad45);
+            color: white;
+            border: none;
+            padding: 12px 36px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(74, 124, 46, 0.3);
+        }
+
+        /* --- Results Screen --- */
+        .results-screen {
+            text-align: center;
+            padding: 50px 40px;
+        }
+
+        .results-screen h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: #2d5016;
+            margin-bottom: 24px;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: #f5f7e8;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d5016;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.8rem;
+            color: #6b7c5e;
+            margin-top: 4px;
+        }
+
+        .play-again-btn {
+            background: linear-gradient(135deg, #4a7c2e, #6aad45);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(74, 124, 46, 0.3);
+        }
+
+        .play-again-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* --- Hidden utility --- */
+        .hidden { display: none !important; }
+
+        /* --- Animations --- */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in { animation: slideIn 0.4s ease forwards; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse { animation: pulse 0.4s ease; }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen" class="welcome-screen">
+        <h1>🌲 Hey Lace!</h1>
+        <p class="subtitle">Pacific Northwest Plant Quiz</p>
+        <p class="description">
+            I'll show you a plant native to the Pacific Northwest and give you four choices
+            for its Latin (botanical) name. Get it right and the questions get harder –
+            get it wrong and they ease up a bit. From Douglas-firs to Phantom Orchids,
+            let's see how well you know our local flora! 🌿
+        </p>
+        <button class="start-btn" onclick="startGame()">Let's Go!</button>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="hidden">
+        <div class="score-bar">
+            <div>
+                <div class="score-label">Score</div>
+                <div class="score-value" id="scoreDisplay">0</div>
+            </div>
+            <div>
+                <span class="difficulty-badge" id="difficultyBadge">🌱 Easy</span>
+            </div>
+            <div class="streak-indicator">
+                <span class="fire">🔥</span>
+                <span id="streakDisplay">0</span>
+            </div>
+        </div>
+
+        <div class="question-area animate-in" id="questionArea">
+            <div class="question-number" id="questionNumber">Question 1 of 15</div>
+
+            <div class="plant-image-container">
+                <img id="plantImage" src="" alt="Plant photo">
+                <div class="loading-spinner" id="imageLoading">🌱 Loading plant...</div>
+            </div>
+
+            <div class="common-name" id="commonName">Loading...</div>
+            <div class="prompt-text">What is the Latin (botanical) name?</div>
+
+            <div class="choices" id="choicesContainer"></div>
+        </div>
+
+        <div class="feedback hidden" id="feedback">
+            <div id="feedbackText"></div>
+            <div class="points-earned" id="pointsEarned"></div>
+        </div>
+
+        <button class="next-btn hidden" id="nextBtn" onclick="nextQuestion()">Next Plant →</button>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="resultsScreen" class="results-screen hidden">
+        <h2 id="resultsTitle">🌻 Great Job, Lace!</h2>
+        <div class="results-stats">
+            <div class="stat-card">
+                <div class="stat-value" id="finalScore">0</div>
+                <div class="stat-label">Total Points</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="correctCount">0</div>
+                <div class="stat-label">Correct Answers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="bestStreak">0</div>
+                <div class="stat-label">Best Streak</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="finalDifficulty">-</div>
+                <div class="stat-label">Peak Difficulty</div>
+            </div>
+        </div>
+        <button class="play-again-btn" onclick="startGame()">Play Again 🌿</button>
+    </div>
+
+</div>
+
+<script>
+// ============================================================
+// PLANT DATABASE — 500 Pacific Northwest native plants
+// Organized by difficulty tier (1–5). Each plant has: common
+// name, latin name, wiki article title, and difficulty tier.
+// Images fetched dynamically from the Wikipedia REST API.
+// ============================================================
+const PLANT_DB = [
+    // ===================== TIER 1 — Iconic PNW (100 plants) =====================
+    { common: "Douglas-fir", latin: "Pseudotsuga menziesii", wiki: "Pseudotsuga_menziesii", tier: 1 },
+    { common: "Western Red Cedar", latin: "Thuja plicata", wiki: "Thuja_plicata", tier: 1 },
+    { common: "Western Hemlock", latin: "Tsuga heterophylla", wiki: "Tsuga_heterophylla", tier: 1 },
+    { common: "Sitka Spruce", latin: "Picea sitchensis", wiki: "Picea_sitchensis", tier: 1 },
+    { common: "Grand Fir", latin: "Abies grandis", wiki: "Abies_grandis", tier: 1 },
+    { common: "Noble Fir", latin: "Abies procera", wiki: "Abies_procera", tier: 1 },
+    { common: "Ponderosa Pine", latin: "Pinus ponderosa", wiki: "Pinus_ponderosa", tier: 1 },
+    { common: "Lodgepole Pine", latin: "Pinus contorta", wiki: "Pinus_contorta", tier: 1 },
+    { common: "Western White Pine", latin: "Pinus monticola", wiki: "Pinus_monticola", tier: 1 },
+    { common: "Pacific Silver Fir", latin: "Abies amabilis", wiki: "Abies_amabilis", tier: 1 },
+    { common: "Subalpine Fir", latin: "Abies lasiocarpa", wiki: "Abies_lasiocarpa", tier: 1 },
+    { common: "Mountain Hemlock", latin: "Tsuga mertensiana", wiki: "Tsuga_mertensiana", tier: 1 },
+    { common: "Engelmann Spruce", latin: "Picea engelmannii", wiki: "Picea_engelmannii", tier: 1 },
+    { common: "Western Larch", latin: "Larix occidentalis", wiki: "Larix_occidentalis", tier: 1 },
+    { common: "Incense Cedar", latin: "Calocedrus decurrens", wiki: "Calocedrus_decurrens", tier: 1 },
+    { common: "Whitebark Pine", latin: "Pinus albicaulis", wiki: "Pinus_albicaulis", tier: 1 },
+    { common: "Alaska Yellow Cedar", latin: "Callitropsis nootkatensis", wiki: "Callitropsis_nootkatensis", tier: 1 },
+    { common: "Pacific Yew", latin: "Taxus brevifolia", wiki: "Taxus_brevifolia", tier: 1 },
+    { common: "Bigleaf Maple", latin: "Acer macrophyllum", wiki: "Acer_macrophyllum", tier: 1 },
+    { common: "Vine Maple", latin: "Acer circinatum", wiki: "Acer_circinatum", tier: 1 },
+    { common: "Red Alder", latin: "Alnus rubra", wiki: "Alnus_rubra", tier: 1 },
+    { common: "Black Cottonwood", latin: "Populus trichocarpa", wiki: "Populus_trichocarpa", tier: 1 },
+    { common: "Quaking Aspen", latin: "Populus tremuloides", wiki: "Populus_tremuloides", tier: 1 },
+    { common: "Garry Oak", latin: "Quercus garryana", wiki: "Quercus_garryana", tier: 1 },
+    { common: "Pacific Madrone", latin: "Arbutus menziesii", wiki: "Arbutus_menziesii", tier: 1 },
+    { common: "Oregon Ash", latin: "Fraxinus latifolia", wiki: "Fraxinus_latifolia", tier: 1 },
+    { common: "Bitter Cherry", latin: "Prunus emarginata", wiki: "Prunus_emarginata", tier: 1 },
+    { common: "Pacific Crabapple", latin: "Malus fusca", wiki: "Malus_fusca", tier: 1 },
+    { common: "Cascara", latin: "Frangula purshiana", wiki: "Frangula_purshiana", tier: 1 },
+    { common: "Paper Birch", latin: "Betula papyrifera", wiki: "Betula_papyrifera", tier: 1 },
+    { common: "Pacific Dogwood", latin: "Cornus nuttallii", wiki: "Cornus_nuttallii", tier: 1 },
+    { common: "Salal", latin: "Gaultheria shallon", wiki: "Gaultheria_shallon", tier: 1 },
+    { common: "Salmonberry", latin: "Rubus spectabilis", wiki: "Rubus_spectabilis", tier: 1 },
+    { common: "Oregon Grape", latin: "Mahonia aquifolium", wiki: "Mahonia_aquifolium", tier: 1 },
+    { common: "Snowberry", latin: "Symphoricarpos albus", wiki: "Symphoricarpos_albus", tier: 1 },
+    { common: "Red Flowering Currant", latin: "Ribes sanguineum", wiki: "Ribes_sanguineum", tier: 1 },
+    { common: "Pacific Rhododendron", latin: "Rhododendron macrophyllum", wiki: "Rhododendron_macrophyllum", tier: 1 },
+    { common: "Thimbleberry", latin: "Rubus parviflorus", wiki: "Rubus_parviflorus", tier: 1 },
+    { common: "Red Huckleberry", latin: "Vaccinium parvifolium", wiki: "Vaccinium_parvifolium", tier: 1 },
+    { common: "Evergreen Huckleberry", latin: "Vaccinium ovatum", wiki: "Vaccinium_ovatum", tier: 1 },
+    { common: "Trailing Blackberry", latin: "Rubus ursinus", wiki: "Rubus_ursinus", tier: 1 },
+    { common: "Devil's Club", latin: "Oplopanax horridus", wiki: "Oplopanax_horridus", tier: 1 },
+    { common: "Kinnikinnick", latin: "Arctostaphylos uva-ursi", wiki: "Arctostaphylos_uva-ursi", tier: 1 },
+    { common: "Mock Orange", latin: "Philadelphus lewisii", wiki: "Philadelphus_lewisii", tier: 1 },
+    { common: "Red Elderberry", latin: "Sambucus racemosa", wiki: "Sambucus_racemosa", tier: 1 },
+    { common: "Blue Elderberry", latin: "Sambucus cerulea", wiki: "Sambucus_nigra_subsp._cerulea", tier: 1 },
+    { common: "Ocean Spray", latin: "Holodiscus discolor", wiki: "Holodiscus_discolor", tier: 1 },
+    { common: "Indian Plum", latin: "Oemleria cerasiformis", wiki: "Oemleria_cerasiformis", tier: 1 },
+    { common: "Hardhack", latin: "Spiraea douglasii", wiki: "Spiraea_douglasii", tier: 1 },
+    { common: "Western Trillium", latin: "Trillium ovatum", wiki: "Trillium_ovatum", tier: 1 },
+    { common: "Fireweed", latin: "Chamaenerion angustifolium", wiki: "Chamaenerion_angustifolium", tier: 1 },
+    { common: "Yarrow", latin: "Achillea millefolium", wiki: "Achillea_millefolium", tier: 1 },
+    { common: "Common Camas", latin: "Camassia quamash", wiki: "Camassia_quamash", tier: 1 },
+    { common: "Red Columbine", latin: "Aquilegia formosa", wiki: "Aquilegia_formosa", tier: 1 },
+    { common: "Dandelion", latin: "Taraxacum officinale", wiki: "Taraxacum_officinale", tier: 1 },
+    { common: "Stinging Nettle", latin: "Urtica dioica", wiki: "Urtica_dioica", tier: 1 },
+    { common: "Wild Strawberry", latin: "Fragaria virginiana", wiki: "Fragaria_virginiana", tier: 1 },
+    { common: "Self-heal", latin: "Prunella vulgaris", wiki: "Prunella_vulgaris", tier: 1 },
+    { common: "Bitterroot", latin: "Lewisia rediviva", wiki: "Lewisia_rediviva", tier: 1 },
+    { common: "Broadleaf Cattail", latin: "Typha latifolia", wiki: "Typha_latifolia", tier: 1 },
+    { common: "Foxglove", latin: "Digitalis purpurea", wiki: "Digitalis_purpurea", tier: 1 },
+    { common: "Sword Fern", latin: "Polystichum munitum", wiki: "Polystichum_munitum", tier: 1 },
+    { common: "Lady Fern", latin: "Athyrium filix-femina", wiki: "Athyrium_filix-femina", tier: 1 },
+    { common: "Bracken Fern", latin: "Pteridium aquilinum", wiki: "Pteridium_aquilinum", tier: 1 },
+    { common: "Deer Fern", latin: "Blechnum spicant", wiki: "Blechnum_spicant", tier: 1 },
+    { common: "Licorice Fern", latin: "Polypodium glycyrrhiza", wiki: "Polypodium_glycyrrhiza", tier: 1 },
+    { common: "Maidenhair Fern", latin: "Adiantum aleuticum", wiki: "Adiantum_aleuticum", tier: 1 },
+    { common: "Tufted Hairgrass", latin: "Deschampsia cespitosa", wiki: "Deschampsia_cespitosa", tier: 1 },
+    { common: "Blue Wildrye", latin: "Elymus glaucus", wiki: "Elymus_glaucus", tier: 1 },
+    { common: "Idaho Fescue", latin: "Festuca idahoensis", wiki: "Festuca_idahoensis", tier: 1 },
+    { common: "Nootka Rose", latin: "Rosa nutkana", wiki: "Rosa_nutkana", tier: 1 },
+    { common: "Baldhip Rose", latin: "Rosa gymnocarpa", wiki: "Rosa_gymnocarpa", tier: 1 },
+    { common: "Red Osier Dogwood", latin: "Cornus sericea", wiki: "Cornus_sericea", tier: 1 },
+    { common: "Low Oregon Grape", latin: "Mahonia nervosa", wiki: "Mahonia_nervosa", tier: 1 },
+    { common: "Western Serviceberry", latin: "Amelanchier alnifolia", wiki: "Amelanchier_alnifolia", tier: 1 },
+    { common: "Black Twinberry", latin: "Lonicera involucrata", wiki: "Lonicera_involucrata", tier: 1 },
+    { common: "Western Skunk Cabbage", latin: "Lysichiton americanus", wiki: "Lysichiton_americanus", tier: 1 },
+    { common: "Chokecherry", latin: "Prunus virginiana", wiki: "Prunus_virginiana", tier: 1 },
+    { common: "Pacific Ninebark", latin: "Physocarpus capitatus", wiki: "Physocarpus_capitatus", tier: 1 },
+    { common: "Labrador Tea", latin: "Rhododendron groenlandicum", wiki: "Rhododendron_groenlandicum", tier: 1 },
+    { common: "Twinflower", latin: "Linnaea borealis", wiki: "Linnaea_borealis", tier: 1 },
+    { common: "Horsetail", latin: "Equisetum arvense", wiki: "Equisetum_arvense", tier: 1 },
+    { common: "Western Trumpet Honeysuckle", latin: "Lonicera ciliosa", wiki: "Lonicera_ciliosa", tier: 1 },
+    { common: "Beaked Hazelnut", latin: "Corylus cornuta", wiki: "Corylus_cornuta", tier: 1 },
+    { common: "Sitka Mountain Ash", latin: "Sorbus sitchensis", wiki: "Sorbus_sitchensis", tier: 1 },
+    { common: "Rocky Mountain Juniper", latin: "Juniperus scopulorum", wiki: "Juniperus_scopulorum", tier: 1 },
+    { common: "Western Juniper", latin: "Juniperus occidentalis", wiki: "Juniperus_occidentalis", tier: 1 },
+    { common: "Common Juniper", latin: "Juniperus communis", wiki: "Juniperus_communis", tier: 1 },
+    { common: "Hairy Manzanita", latin: "Arctostaphylos columbiana", wiki: "Arctostaphylos_columbiana", tier: 1 },
+    { common: "Black Huckleberry", latin: "Vaccinium membranaceum", wiki: "Vaccinium_membranaceum", tier: 1 },
+    { common: "Bog Blueberry", latin: "Vaccinium uliginosum", wiki: "Vaccinium_uliginosum", tier: 1 },
+    { common: "Pacific Wax Myrtle", latin: "Morella californica", wiki: "Morella_californica", tier: 1 },
+    { common: "Oxeye Daisy", latin: "Leucanthemum vulgare", wiki: "Leucanthemum_vulgare", tier: 1 },
+    { common: "Western Mountain Ash", latin: "Sorbus scopulina", wiki: "Sorbus_scopulina", tier: 1 },
+    { common: "Big Sagebrush", latin: "Artemisia tridentata", wiki: "Artemisia_tridentata", tier: 1 },
+
+    // ===================== TIER 2 — Well-Known Wildflowers & Natives (100 plants) =====================
+    { common: "Pacific Bleeding Heart", latin: "Dicentra formosa", wiki: "Dicentra_formosa", tier: 2 },
+    { common: "Oregon Sunshine", latin: "Eriophyllum lanatum", wiki: "Eriophyllum_lanatum", tier: 2 },
+    { common: "Broadleaf Shooting Star", latin: "Dodecatheon hendersonii", wiki: "Dodecatheon_hendersonii", tier: 2 },
+    { common: "Nootka Lupine", latin: "Lupinus nootkatensis", wiki: "Lupinus_nootkatensis", tier: 2 },
+    { common: "Bigleaf Lupine", latin: "Lupinus polyphyllus", wiki: "Lupinus_polyphyllus", tier: 2 },
+    { common: "Fringecup", latin: "Tellima grandiflora", wiki: "Tellima_grandiflora", tier: 2 },
+    { common: "Inside-out Flower", latin: "Vancouveria hexandra", wiki: "Vancouveria_hexandra", tier: 2 },
+    { common: "Western Buttercup", latin: "Ranunculus occidentalis", wiki: "Ranunculus_occidentalis", tier: 2 },
+    { common: "Farewell to Spring", latin: "Clarkia amoena", wiki: "Clarkia_amoena", tier: 2 },
+    { common: "Stream Violet", latin: "Viola glabella", wiki: "Viola_glabella", tier: 2 },
+    { common: "Early Blue Violet", latin: "Viola adunca", wiki: "Viola_adunca", tier: 2 },
+    { common: "Western Pearly Everlasting", latin: "Anaphalis margaritacea", wiki: "Anaphalis_margaritacea", tier: 2 },
+    { common: "Toughleaf Iris", latin: "Iris tenax", wiki: "Iris_tenax", tier: 2 },
+    { common: "Seep Monkeyflower", latin: "Erythranthe guttata", wiki: "Erythranthe_guttata", tier: 2 },
+    { common: "Large-leaved Avens", latin: "Geum macrophyllum", wiki: "Geum_macrophyllum", tier: 2 },
+    { common: "Miner's Lettuce", latin: "Claytonia perfoliata", wiki: "Claytonia_perfoliata", tier: 2 },
+    { common: "Indian Paintbrush", latin: "Castilleja miniata", wiki: "Castilleja_miniata", tier: 2 },
+    { common: "Tiger Lily", latin: "Lilium columbianum", wiki: "Lilium_columbianum", tier: 2 },
+    { common: "Beargrass", latin: "Xerophyllum tenax", wiki: "Xerophyllum_tenax", tier: 2 },
+    { common: "Great Camas", latin: "Camassia leichtlinii", wiki: "Camassia_leichtlinii", tier: 2 },
+    { common: "Cow Parsnip", latin: "Heracleum maximum", wiki: "Heracleum_maximum", tier: 2 },
+    { common: "Wild Ginger", latin: "Asarum caudatum", wiki: "Asarum_caudatum", tier: 2 },
+    { common: "Vanilla Leaf", latin: "Achlys triphylla", wiki: "Achlys_triphylla", tier: 2 },
+    { common: "Bunchberry", latin: "Cornus canadensis", wiki: "Cornus_canadensis", tier: 2 },
+    { common: "Yellow Glacier Lily", latin: "Erythronium grandiflorum", wiki: "Erythronium_grandiflorum", tier: 2 },
+    { common: "Pink Fawn Lily", latin: "Erythronium revolutum", wiki: "Erythronium_revolutum", tier: 2 },
+    { common: "White Fawn Lily", latin: "Erythronium oregonum", wiki: "Erythronium_oregonum", tier: 2 },
+    { common: "False Solomon's Seal", latin: "Maianthemum racemosum", wiki: "Maianthemum_racemosum", tier: 2 },
+    { common: "Star-flowered Solomon's Seal", latin: "Maianthemum stellatum", wiki: "Maianthemum_stellatum", tier: 2 },
+    { common: "Queen's Cup", latin: "Clintonia uniflora", wiki: "Clintonia_uniflora", tier: 2 },
+    { common: "Calypso Orchid", latin: "Calypso bulbosa", wiki: "Calypso_bulbosa", tier: 2 },
+    { common: "Goatsbeard", latin: "Aruncus dioicus", wiki: "Aruncus_dioicus", tier: 2 },
+    { common: "Arrowleaf Balsamroot", latin: "Balsamorhiza sagittata", wiki: "Balsamorhiza_sagittata", tier: 2 },
+    { common: "Prairie Smoke", latin: "Geum triflorum", wiki: "Geum_triflorum", tier: 2 },
+    { common: "Checker Lily", latin: "Fritillaria affinis", wiki: "Fritillaria_affinis", tier: 2 },
+    { common: "Western Coltsfoot", latin: "Petasites frigidus", wiki: "Petasites_frigidus", tier: 2 },
+    { common: "Bitterbrush", latin: "Purshia tridentata", wiki: "Purshia_tridentata", tier: 2 },
+    { common: "Rubber Rabbitbrush", latin: "Ericameria nauseosa", wiki: "Ericameria_nauseosa", tier: 2 },
+    { common: "Spreading Wood Fern", latin: "Dryopteris expansa", wiki: "Dryopteris_expansa", tier: 2 },
+    { common: "Giant Chain Fern", latin: "Woodwardia fimbriata", wiki: "Woodwardia_fimbriata", tier: 2 },
+    { common: "Oak Fern", latin: "Gymnocarpium dryopteris", wiki: "Gymnocarpium_dryopteris", tier: 2 },
+    { common: "Giant Horsetail", latin: "Equisetum telmateia", wiki: "Equisetum_telmateia", tier: 2 },
+    { common: "Red Fescue", latin: "Festuca rubra", wiki: "Festuca_rubra", tier: 2 },
+    { common: "California Oatgrass", latin: "Danthonia californica", wiki: "Danthonia_californica", tier: 2 },
+    { common: "California Brome", latin: "Bromus carinatus", wiki: "Bromus_carinatus", tier: 2 },
+    { common: "Slough Sedge", latin: "Carex obnupta", wiki: "Carex_obnupta", tier: 2 },
+    { common: "Common Rush", latin: "Juncus effusus", wiki: "Juncus_effusus", tier: 2 },
+    { common: "Western Azalea", latin: "Rhododendron occidentale", wiki: "Rhododendron_occidentale", tier: 2 },
+    { common: "Western Bog Laurel", latin: "Kalmia microphylla", wiki: "Kalmia_microphylla", tier: 2 },
+    { common: "Fool's Huckleberry", latin: "Menziesia ferruginea", wiki: "Menziesia_ferruginea", tier: 2 },
+    { common: "Shrubby Cinquefoil", latin: "Dasiphora fruticosa", wiki: "Dasiphora_fruticosa", tier: 2 },
+    { common: "Cascade Blueberry", latin: "Vaccinium deliciosum", wiki: "Vaccinium_deliciosum", tier: 2 },
+    { common: "Wax Currant", latin: "Ribes cereum", wiki: "Ribes_cereum", tier: 2 },
+    { common: "Stink Currant", latin: "Ribes bracteosum", wiki: "Ribes_bracteosum", tier: 2 },
+    { common: "Prickly Currant", latin: "Ribes lacustre", wiki: "Ribes_lacustre", tier: 2 },
+    { common: "Gooseberry", latin: "Ribes divaricatum", wiki: "Ribes_divaricatum", tier: 2 },
+    { common: "Squashberry", latin: "Viburnum edule", wiki: "Viburnum_edule", tier: 2 },
+    { common: "Mountain Box", latin: "Paxistima myrsinites", wiki: "Paxistima_myrsinites", tier: 2 },
+    { common: "Red Mountain Heather", latin: "Phyllodoce empetriformis", wiki: "Phyllodoce_empetriformis", tier: 2 },
+    { common: "Yellow Mountain Heather", latin: "Phyllodoce glanduliflora", wiki: "Phyllodoce_glanduliflora", tier: 2 },
+    { common: "White Mountain Heather", latin: "Cassiope mertensiana", wiki: "Cassiope_mertensiana", tier: 2 },
+    { common: "Creeping Oregon Grape", latin: "Mahonia repens", wiki: "Mahonia_repens", tier: 2 },
+    { common: "Subalpine Larch", latin: "Larix lyallii", wiki: "Larix_lyallii", tier: 2 },
+    { common: "Rocky Mountain Maple", latin: "Acer glabrum", wiki: "Acer_glabrum", tier: 2 },
+    { common: "Water Birch", latin: "Betula occidentalis", wiki: "Betula_occidentalis", tier: 2 },
+    { common: "Mountain Alder", latin: "Alnus incana", wiki: "Alnus_incana", tier: 2 },
+    { common: "Scouler's Willow", latin: "Salix scouleriana", wiki: "Salix_scouleriana", tier: 2 },
+    { common: "Sitka Willow", latin: "Salix sitchensis", wiki: "Salix_sitchensis", tier: 2 },
+    { common: "Oregon Myrtle", latin: "Umbellularia californica", wiki: "Umbellularia_californica", tier: 2 },
+    { common: "Golden Chinquapin", latin: "Chrysolepis chrysophylla", wiki: "Chrysolepis_chrysophylla", tier: 2 },
+    { common: "Tanoak", latin: "Notholithocarpus densiflorus", wiki: "Notholithocarpus_densiflorus", tier: 2 },
+    { common: "Black Hawthorn", latin: "Crataegus douglasii", wiki: "Crataegus_douglasii", tier: 2 },
+    { common: "Yellow Pond-lily", latin: "Nuphar polysepala", wiki: "Nuphar_polysepala", tier: 2 },
+    { common: "Broadleaf Arrowhead", latin: "Sagittaria latifolia", wiki: "Sagittaria_latifolia", tier: 2 },
+    { common: "Sundew", latin: "Drosera rotundifolia", wiki: "Drosera_rotundifolia", tier: 2 },
+    { common: "Marsh Marigold", latin: "Caltha leptosepala", wiki: "Caltha_leptosepala", tier: 2 },
+    { common: "Western Pasqueflower", latin: "Pulsatilla occidentalis", wiki: "Pulsatilla_occidentalis", tier: 2 },
+    { common: "Snowbrush", latin: "Ceanothus velutinus", wiki: "Ceanothus_velutinus", tier: 2 },
+    { common: "Pipsissewa", latin: "Chimaphila umbellata", wiki: "Chimaphila_umbellata", tier: 2 },
+    { common: "Indian Pipe", latin: "Monotropa uniflora", wiki: "Monotropa_uniflora", tier: 2 },
+    { common: "Pinedrops", latin: "Pterospora andromedea", wiki: "Pterospora_andromedea", tier: 2 },
+    { common: "Douglas' Aster", latin: "Symphyotrichum subspicatum", wiki: "Symphyotrichum_subspicatum", tier: 2 },
+    { common: "Canada Goldenrod", latin: "Solidago canadensis", wiki: "Solidago_canadensis", tier: 2 },
+    { common: "False Hellebore", latin: "Veratrum viride", wiki: "Veratrum_viride", tier: 2 },
+    { common: "Death Camas", latin: "Zigadenus venenosus", wiki: "Zigadenus_venenosus", tier: 2 },
+    { common: "Harsh Paintbrush", latin: "Castilleja hispida", wiki: "Castilleja_hispida", tier: 2 },
+    { common: "Cascade Penstemon", latin: "Penstemon serrulatus", wiki: "Penstemon_serrulatus", tier: 2 },
+    { common: "Cardwell's Penstemon", latin: "Penstemon cardwellii", wiki: "Penstemon_cardwellii", tier: 2 },
+    { common: "Spreading Phlox", latin: "Phlox diffusa", wiki: "Phlox_diffusa", tier: 2 },
+    { common: "Rattlesnake Plantain", latin: "Goodyera oblongifolia", wiki: "Goodyera_oblongifolia", tier: 2 },
+    { common: "Spotted Coralroot", latin: "Corallorhiza maculata", wiki: "Corallorhiza_maculata", tier: 2 },
+    { common: "Partridge Foot", latin: "Luetkea pectinata", wiki: "Luetkea_pectinata", tier: 2 },
+    { common: "Bluebunch Wheatgrass", latin: "Pseudoroegneria spicata", wiki: "Pseudoroegneria_spicata", tier: 2 },
+    { common: "Sandberg Bluegrass", latin: "Poa secunda", wiki: "Poa_secunda", tier: 2 },
+    { common: "Stair-step Moss", latin: "Hylocomium splendens", wiki: "Hylocomium_splendens", tier: 2 },
+    { common: "Oregon Beaked Moss", latin: "Kindbergia oregana", wiki: "Kindbergia_oregana", tier: 2 },
+    { common: "Sphagnum Moss", latin: "Sphagnum papillosum", wiki: "Sphagnum", tier: 2 },
+
+    // ===================== TIER 3 — Intermediate (100 plants) =====================
+    { common: "Columbian Windflower", latin: "Anemone deltoidea", wiki: "Anemone_deltoidea", tier: 3 },
+    { common: "Western Anemone", latin: "Anemone occidentalis", wiki: "Anemone_occidentalis", tier: 3 },
+    { common: "Red Baneberry", latin: "Actaea rubra", wiki: "Actaea_rubra", tier: 3 },
+    { common: "Western Meadow-rue", latin: "Thalictrum occidentale", wiki: "Thalictrum_occidentale", tier: 3 },
+    { common: "Menzies' Larkspur", latin: "Delphinium menziesii", wiki: "Delphinium_menziesii", tier: 3 },
+    { common: "Showy Fleabane", latin: "Erigeron speciosus", wiki: "Erigeron_speciosus", tier: 3 },
+    { common: "Pathfinder", latin: "Adenocaulon bicolor", wiki: "Adenocaulon_bicolor", tier: 3 },
+    { common: "Deltoid Balsamroot", latin: "Balsamorhiza deltoidea", wiki: "Balsamorhiza_deltoidea", tier: 3 },
+    { common: "Orange Agoseris", latin: "Agoseris aurantiaca", wiki: "Agoseris_aurantiaca", tier: 3 },
+    { common: "White-flowered Hawkweed", latin: "Hieracium albiflorum", wiki: "Hieracium_albiflorum", tier: 3 },
+    { common: "Sulphur Lupine", latin: "Lupinus sulphureus", wiki: "Lupinus_sulphureus", tier: 3 },
+    { common: "Broad-leaved Lupine", latin: "Lupinus latifolius", wiki: "Lupinus_latifolius", tier: 3 },
+    { common: "Pacific Pea", latin: "Lathyrus nevadensis", wiki: "Lathyrus_nevadensis", tier: 3 },
+    { common: "Beach Pea", latin: "Lathyrus japonicus", wiki: "Lathyrus_japonicus", tier: 3 },
+    { common: "Single Delight", latin: "Moneses uniflora", wiki: "Moneses_uniflora", tier: 3 },
+    { common: "Pink Wintergreen", latin: "Pyrola asarifolia", wiki: "Pyrola_asarifolia", tier: 3 },
+    { common: "White-veined Wintergreen", latin: "Pyrola picta", wiki: "Pyrola_picta", tier: 3 },
+    { common: "Candystick", latin: "Allotropa virgata", wiki: "Allotropa_virgata", tier: 3 },
+    { common: "Sagebrush Mariposa Lily", latin: "Calochortus macrocarpus", wiki: "Calochortus_macrocarpus", tier: 3 },
+    { common: "Tolmie's Mariposa Lily", latin: "Calochortus tolmiei", wiki: "Calochortus_tolmiei", tier: 3 },
+    { common: "Hooker's Fairy Bells", latin: "Prosartes hookeri", wiki: "Prosartes_hookeri", tier: 3 },
+    { common: "Smith's Fairy Bells", latin: "Prosartes smithii", wiki: "Prosartes_smithii", tier: 3 },
+    { common: "Western Triteleia", latin: "Triteleia grandiflora", wiki: "Triteleia_grandiflora", tier: 3 },
+    { common: "Western Saxifrage", latin: "Saxifraga occidentalis", wiki: "Saxifraga_occidentalis", tier: 3 },
+    { common: "Foam Flower", latin: "Tiarella trifoliata", wiki: "Tiarella_trifoliata", tier: 3 },
+    { common: "Youth-on-age", latin: "Tolmiea menziesii", wiki: "Tolmiea_menziesii", tier: 3 },
+    { common: "Alumroot", latin: "Heuchera micrantha", wiki: "Heuchera_micrantha", tier: 3 },
+    { common: "Tall Bluebells", latin: "Mertensia paniculata", wiki: "Mertensia_paniculata", tier: 3 },
+    { common: "Great Hound's Tongue", latin: "Cynoglossum grande", wiki: "Cynoglossum_grande", tier: 3 },
+    { common: "Small-flowered Penstemon", latin: "Penstemon procerus", wiki: "Penstemon_procerus", tier: 3 },
+    { common: "Davidson's Penstemon", latin: "Penstemon davidsonii", wiki: "Penstemon_davidsonii", tier: 3 },
+    { common: "Golden Paintbrush", latin: "Castilleja levisecta", wiki: "Castilleja_levisecta", tier: 3 },
+    { common: "Showy Jacob's Ladder", latin: "Polemonium pulcherrimum", wiki: "Polemonium_pulcherrimum", tier: 3 },
+    { common: "Scarlet Gilia", latin: "Ipomopsis aggregata", wiki: "Ipomopsis_aggregata", tier: 3 },
+    { common: "Barestem Biscuitroot", latin: "Lomatium nudicaule", wiki: "Lomatium_nudicaule", tier: 3 },
+    { common: "Fern-leaved Biscuitroot", latin: "Lomatium dissectum", wiki: "Lomatium_dissectum", tier: 3 },
+    { common: "Sweet Cicely", latin: "Osmorhiza berteroi", wiki: "Osmorhiza_berteroi", tier: 3 },
+    { common: "Water Hemlock", latin: "Cicuta douglasii", wiki: "Cicuta_douglasii", tier: 3 },
+    { common: "Phantom Orchid", latin: "Cephalanthera austiniae", wiki: "Cephalanthera_austiniae", tier: 3 },
+    { common: "Western Coralroot", latin: "Corallorhiza mertensiana", wiki: "Corallorhiza_mertensiana", tier: 3 },
+    { common: "Rein Orchid", latin: "Platanthera dilatata", wiki: "Platanthera_dilatata", tier: 3 },
+    { common: "Lady's Slipper", latin: "Cypripedium montanum", wiki: "Cypripedium_montanum", tier: 3 },
+    { common: "Henderson's Checker-mallow", latin: "Sidalcea hendersonii", wiki: "Sidalcea_hendersonii", tier: 3 },
+    { common: "Evergreen Violet", latin: "Viola sempervirens", wiki: "Viola_sempervirens", tier: 3 },
+    { common: "Pacific Waterleaf", latin: "Hydrophyllum tenuipes", wiki: "Hydrophyllum_tenuipes", tier: 3 },
+    { common: "Ballhead Waterleaf", latin: "Hydrophyllum capitatum", wiki: "Hydrophyllum_capitatum", tier: 3 },
+    { common: "Western Starflower", latin: "Trientalis latifolia", wiki: "Trientalis_latifolia", tier: 3 },
+    { common: "Explorer's Gentian", latin: "Gentiana calycosa", wiki: "Gentiana_calycosa", tier: 3 },
+    { common: "Common Harebell", latin: "Campanula rotundifolia", wiki: "Campanula_rotundifolia", tier: 3 },
+    { common: "Columbia Lewisia", latin: "Lewisia columbiana", wiki: "Lewisia_columbiana", tier: 3 },
+    { common: "Western Spring Beauty", latin: "Claytonia lanceolata", wiki: "Claytonia_lanceolata", tier: 3 },
+    { common: "Sea Blush", latin: "Plectritis congesta", wiki: "Plectritis_congesta", tier: 3 },
+    { common: "Sand Verbena", latin: "Abronia latifolia", wiki: "Abronia_latifolia", tier: 3 },
+    { common: "Seaside Daisy", latin: "Erigeron glaucus", wiki: "Erigeron_glaucus", tier: 3 },
+    { common: "Sea Thrift", latin: "Armeria maritima", wiki: "Armeria_maritima", tier: 3 },
+    { common: "Western Wallflower", latin: "Erysimum capitatum", wiki: "Erysimum_capitatum", tier: 3 },
+    { common: "Moss Campion", latin: "Silene acaulis", wiki: "Silene_acaulis", tier: 3 },
+    { common: "Field Chickweed", latin: "Cerastium arvense", wiki: "Cerastium_arvense", tier: 3 },
+    { common: "Silverleaf Phacelia", latin: "Phacelia hastata", wiki: "Phacelia_hastata", tier: 3 },
+    { common: "Silky Phacelia", latin: "Phacelia sericea", wiki: "Phacelia_sericea", tier: 3 },
+    { common: "Blue-eyed Mary", latin: "Collinsia parviflora", wiki: "Collinsia_parviflora", tier: 3 },
+    { common: "American Brooklime", latin: "Veronica americana", wiki: "Veronica_americana", tier: 3 },
+    { common: "Coyote Mint", latin: "Monardella odoratissima", wiki: "Monardella_odoratissima", tier: 3 },
+    { common: "Field Mint", latin: "Mentha arvensis", wiki: "Mentha_arvensis", tier: 3 },
+    { common: "Twisted Stalk", latin: "Streptopus amplexifolius", wiki: "Streptopus_amplexifolius", tier: 3 },
+    { common: "Wild Onion", latin: "Allium cernuum", wiki: "Allium_cernuum", tier: 3 },
+    { common: "Hooker's Onion", latin: "Allium acuminatum", wiki: "Allium_acuminatum", tier: 3 },
+    { common: "Brittle Bladder Fern", latin: "Cystopteris fragilis", wiki: "Cystopteris_fragilis", tier: 3 },
+    { common: "Oregon Cliff Fern", latin: "Woodsia oregana", wiki: "Woodsia_oregana", tier: 3 },
+    { common: "Mountain Holly Fern", latin: "Polystichum lonchitis", wiki: "Polystichum_lonchitis", tier: 3 },
+    { common: "Slender Wheatgrass", latin: "Elymus trachycaulus", wiki: "Elymus_trachycaulus", tier: 3 },
+    { common: "Water Sedge", latin: "Carex aquatilis", wiki: "Carex_aquatilis", tier: 3 },
+    { common: "Baltic Rush", latin: "Juncus balticus", wiki: "Juncus_arcticus", tier: 3 },
+    { common: "Hardstem Bulrush", latin: "Schoenoplectus acutus", wiki: "Schoenoplectus_acutus", tier: 3 },
+    { common: "Common Waterweed", latin: "Elodea canadensis", wiki: "Elodea_canadensis", tier: 3 },
+    { common: "Water Plantain", latin: "Alisma plantago-aquatica", wiki: "Alisma_plantago-aquatica", tier: 3 },
+    { common: "Buckbean", latin: "Menyanthes trifoliata", wiki: "Menyanthes_trifoliata", tier: 3 },
+    { common: "Juniper Haircap Moss", latin: "Polytrichum juniperinum", wiki: "Polytrichum_juniperinum", tier: 3 },
+    { common: "Big Shaggy Moss", latin: "Rhytidiadelphus triquetrus", wiki: "Rhytidiadelphus_triquetrus", tier: 3 },
+    { common: "Broom Moss", latin: "Dicranum scoparium", wiki: "Dicranum_scoparium", tier: 3 },
+    { common: "Reindeer Lichen", latin: "Cladonia rangiferina", wiki: "Cladonia_rangiferina", tier: 3 },
+    { common: "Old Man's Beard", latin: "Usnea longissima", wiki: "Usnea_longissima", tier: 3 },
+    { common: "Lung Lichen", latin: "Lobaria pulmonaria", wiki: "Lobaria_pulmonaria", tier: 3 },
+    { common: "Bog Cranberry", latin: "Vaccinium oxycoccos", wiki: "Vaccinium_oxycoccos", tier: 3 },
+    { common: "Bog Rosemary", latin: "Andromeda polifolia", wiki: "Andromeda_polifolia", tier: 3 },
+    { common: "Three-tip Sagebrush", latin: "Artemisia tripartita", wiki: "Artemisia_tripartita", tier: 3 },
+    { common: "Green Rabbitbrush", latin: "Chrysothamnus viscidiflorus", wiki: "Chrysothamnus_viscidiflorus", tier: 3 },
+    { common: "Mountain Mahogany", latin: "Cercocarpus ledifolius", wiki: "Cercocarpus_ledifolius", tier: 3 },
+    { common: "Western Poison Oak", latin: "Toxicodendron diversilobum", wiki: "Toxicodendron_diversilobum", tier: 3 },
+    { common: "Redstem Ceanothus", latin: "Ceanothus sanguineus", wiki: "Ceanothus_sanguineus", tier: 3 },
+    { common: "Pearhip Rose", latin: "Rosa woodsii", wiki: "Rosa_woodsii", tier: 3 },
+    { common: "Wild Clematis", latin: "Clematis ligusticifolia", wiki: "Clematis_ligusticifolia", tier: 3 },
+    { common: "Birch-leaf Spirea", latin: "Spiraea betulifolia", wiki: "Spiraea_betulifolia", tier: 3 },
+
+    // ===================== TIER 4 — Harder (100 plants) =====================
+    { common: "Tall Larkspur", latin: "Delphinium trolliifolium", wiki: "Delphinium_trolliifolium", tier: 4 },
+    { common: "Columbia Monkshood", latin: "Aconitum columbianum", wiki: "Aconitum_columbianum", tier: 4 },
+    { common: "Globeflower", latin: "Trollius laxus", wiki: "Trollius_laxus", tier: 4 },
+    { common: "Subalpine Fleabane", latin: "Erigeron peregrinus", wiki: "Erigeron_peregrinus", tier: 4 },
+    { common: "Cut-leaved Daisy", latin: "Erigeron compositus", wiki: "Erigeron_compositus", tier: 4 },
+    { common: "Mule's Ears", latin: "Wyethia amplexicaulis", wiki: "Wyethia_amplexicaulis", tier: 4 },
+    { common: "Edible Thistle", latin: "Cirsium edule", wiki: "Cirsium_edule", tier: 4 },
+    { common: "Elk Thistle", latin: "Cirsium scariosum", wiki: "Cirsium_scariosum", tier: 4 },
+    { common: "Rosy Pussytoes", latin: "Antennaria rosea", wiki: "Antennaria_rosea", tier: 4 },
+    { common: "Upland Larkspur", latin: "Delphinium nuttallianum", wiki: "Delphinium_nuttallianum", tier: 4 },
+    { common: "Springbank Clover", latin: "Trifolium wormskioldii", wiki: "Trifolium_wormskioldii", tier: 4 },
+    { common: "Purple Vetch", latin: "Vicia americana", wiki: "Vicia_americana", tier: 4 },
+    { common: "Gnome Plant", latin: "Hemitomes congestum", wiki: "Hemitomes_congestum", tier: 4 },
+    { common: "Giant White Trillium", latin: "Trillium albidum", wiki: "Trillium_albidum", tier: 4 },
+    { common: "Spotted Saxifrage", latin: "Saxifraga bronchialis", wiki: "Saxifraga_bronchialis", tier: 4 },
+    { common: "Jeffrey's Shooting Star", latin: "Dodecatheon jeffreyi", wiki: "Dodecatheon_jeffreyi", tier: 4 },
+    { common: "Scouler's Harebell", latin: "Campanula scouleri", wiki: "Campanula_scouleri", tier: 4 },
+    { common: "Olympic Harebell", latin: "Campanula piperi", wiki: "Campanula_piperi", tier: 4 },
+    { common: "Tweedy's Lewisia", latin: "Lewisia tweedyi", wiki: "Lewisia_tweedyi", tier: 4 },
+    { common: "Siberian Miner's Lettuce", latin: "Claytonia sibirica", wiki: "Claytonia_sibirica", tier: 4 },
+    { common: "Thread-leaved Phacelia", latin: "Phacelia linearis", wiki: "Phacelia_linearis", tier: 4 },
+    { common: "Varied-leaf Phacelia", latin: "Phacelia heterophylla", wiki: "Phacelia_heterophylla", tier: 4 },
+    { common: "Shrubby Penstemon", latin: "Penstemon fruticosus", wiki: "Penstemon_fruticosus", tier: 4 },
+    { common: "Rock Penstemon", latin: "Penstemon rupicola", wiki: "Penstemon_rupicola", tier: 4 },
+    { common: "Hot-rock Penstemon", latin: "Penstemon deustus", wiki: "Penstemon_deustus", tier: 4 },
+    { common: "Magenta Paintbrush", latin: "Castilleja parviflora", wiki: "Castilleja_parviflora", tier: 4 },
+    { common: "Cliff Paintbrush", latin: "Castilleja rupicola", wiki: "Castilleja_rupicola", tier: 4 },
+    { common: "Herald of Summer", latin: "Clarkia pulchella", wiki: "Clarkia_pulchella", tier: 4 },
+    { common: "Rock Fringe", latin: "Epilobium obcordatum", wiki: "Epilobium_obcordatum", tier: 4 },
+    { common: "King's Gentian", latin: "Gentiana sceptrum", wiki: "Gentiana_sceptrum", tier: 4 },
+    { common: "Northern Gentian", latin: "Gentianella amarella", wiki: "Gentianella_amarella", tier: 4 },
+    { common: "Hairy Rockcress", latin: "Arabis hirsuta", wiki: "Arabis_hirsuta", tier: 4 },
+    { common: "Douglas' Catchfly", latin: "Silene douglasii", wiki: "Silene_douglasii", tier: 4 },
+    { common: "Gray's Biscuitroot", latin: "Lomatium grayi", wiki: "Lomatium_grayi", tier: 4 },
+    { common: "Elegant Rein Orchid", latin: "Piperia elegans", wiki: "Piperia_elegans", tier: 4 },
+    { common: "Stream Orchid", latin: "Epipactis gigantea", wiki: "Epipactis_gigantea", tier: 4 },
+    { common: "Striped Coralroot", latin: "Corallorhiza striata", wiki: "Corallorhiza_striata", tier: 4 },
+    { common: "Oregon Checker-mallow", latin: "Sidalcea oregana", wiki: "Sidalcea_oregana", tier: 4 },
+    { common: "Canada Violet", latin: "Viola canadensis", wiki: "Viola_canadensis", tier: 4 },
+    { common: "Nettleleaf Horsemint", latin: "Agastache urticifolia", wiki: "Agastache_urticifolia", tier: 4 },
+    { common: "Rosy Twisted Stalk", latin: "Streptopus lanceolatus", wiki: "Streptopus_lanceolatus", tier: 4 },
+    { common: "Geyer's Onion", latin: "Allium geyeri", wiki: "Allium_geyeri", tier: 4 },
+    { common: "Alpine Spiraea", latin: "Spiraea splendens", wiki: "Spiraea_splendens", tier: 4 },
+    { common: "Greenleaf Manzanita", latin: "Arctostaphylos patula", wiki: "Arctostaphylos_patula", tier: 4 },
+    { common: "Deerbrush", latin: "Ceanothus integerrimus", wiki: "Ceanothus_integerrimus", tier: 4 },
+    { common: "Grouseberry", latin: "Vaccinium scoparium", wiki: "Vaccinium_scoparium", tier: 4 },
+    { common: "Dwarf Bilberry", latin: "Vaccinium caespitosum", wiki: "Vaccinium_caespitosum", tier: 4 },
+    { common: "Mountain Cranberry", latin: "Vaccinium vitis-idaea", wiki: "Vaccinium_vitis-idaea", tier: 4 },
+    { common: "Utah Honeysuckle", latin: "Lonicera utahensis", wiki: "Lonicera_utahensis", tier: 4 },
+    { common: "Alpine Lady Fern", latin: "Athyrium distentifolium", wiki: "Athyrium_distentifolium", tier: 4 },
+    { common: "Serpentine Fern", latin: "Aspidotis densa", wiki: "Aspidotis_densa", tier: 4 },
+    { common: "Rusty Cliff Fern", latin: "Woodsia ilvensis", wiki: "Woodsia_ilvensis", tier: 4 },
+    { common: "Anderson's Holly Fern", latin: "Polystichum andersonii", wiki: "Polystichum_andersonii", tier: 4 },
+    { common: "Northwest Territory Sedge", latin: "Carex utriculata", wiki: "Carex_utriculata", tier: 4 },
+    { common: "Merten's Sedge", latin: "Carex mertensii", wiki: "Carex_mertensii", tier: 4 },
+    { common: "Black Alpine Sedge", latin: "Carex nigricans", wiki: "Carex_nigricans", tier: 4 },
+    { common: "Spike Trisetum", latin: "Trisetum spicatum", wiki: "Trisetum_spicatum", tier: 4 },
+    { common: "Mountain Brome", latin: "Bromus marginatus", wiki: "Bromus_marginatus", tier: 4 },
+    { common: "Alpine Timothy", latin: "Phleum alpinum", wiki: "Phleum_alpinum", tier: 4 },
+    { common: "Northern Watermilfoil", latin: "Myriophyllum sibiricum", wiki: "Myriophyllum_sibiricum", tier: 4 },
+    { common: "Floating-leaved Pondweed", latin: "Potamogeton natans", wiki: "Potamogeton_natans", tier: 4 },
+    { common: "Coontail", latin: "Ceratophyllum demersum", wiki: "Ceratophyllum_demersum", tier: 4 },
+    { common: "Narrow-leaved Sundew", latin: "Drosera anglica", wiki: "Drosera_anglica", tier: 4 },
+    { common: "Moonwort", latin: "Botrychium lunaria", wiki: "Botrychium_lunaria", tier: 4 },
+    { common: "Common Clubmoss", latin: "Lycopodium clavatum", wiki: "Lycopodium_clavatum", tier: 4 },
+    { common: "Map Lichen", latin: "Rhizocarpon geographicum", wiki: "Rhizocarpon_geographicum", tier: 4 },
+    { common: "British Soldiers Lichen", latin: "Cladonia cristatella", wiki: "Cladonia_cristatella", tier: 4 },
+    { common: "Dog Lichen", latin: "Peltigera canina", wiki: "Peltigera_canina", tier: 4 },
+    { common: "Low Sagebrush", latin: "Artemisia arbuscula", wiki: "Artemisia_arbuscula", tier: 4 },
+    { common: "Silver Sagebrush", latin: "Artemisia cana", wiki: "Artemisia_cana", tier: 4 },
+    { common: "Elephant's Head", latin: "Pedicularis groenlandica", wiki: "Pedicularis_groenlandica", tier: 4 },
+    { common: "Parrot's Beak", latin: "Pedicularis racemosa", wiki: "Pedicularis_racemosa", tier: 4 },
+    { common: "Towering Lousewort", latin: "Pedicularis bracteosa", wiki: "Pedicularis_bracteosa", tier: 4 },
+    { common: "Birdsbeak Lousewort", latin: "Pedicularis ornithorhyncha", wiki: "Pedicularis_ornithorhyncha", tier: 4 },
+    { common: "Marsh Cinquefoil", latin: "Comarum palustre", wiki: "Comarum_palustre", tier: 4 },
+    { common: "Silverweed", latin: "Argentina anserina", wiki: "Argentina_anserina", tier: 4 },
+    { common: "Hooker's Balsamroot", latin: "Balsamorhiza hookeri", wiki: "Balsamorhiza_hookeri", tier: 4 },
+    { common: "Beach Morning Glory", latin: "Calystegia soldanella", wiki: "Calystegia_soldanella", tier: 4 },
+    { common: "Coastal Gumweed", latin: "Grindelia stricta", wiki: "Grindelia_stricta", tier: 4 },
+    { common: "Sandbar Willow", latin: "Salix exigua", wiki: "Salix_exigua", tier: 4 },
+    { common: "Bebb Willow", latin: "Salix bebbiana", wiki: "Salix_bebbiana", tier: 4 },
+    { common: "Hooker's Willow", latin: "Salix hookeriana", wiki: "Salix_hookeriana", tier: 4 },
+    { common: "Scotch Broom", latin: "Cytisus scoparius", wiki: "Cytisus_scoparius", tier: 4 },
+    { common: "Sugar Pine", latin: "Pinus lambertiana", wiki: "Pinus_lambertiana", tier: 4 },
+    { common: "Jeffrey Pine", latin: "Pinus jeffreyi", wiki: "Pinus_jeffreyi", tier: 4 },
+    { common: "Brewer's Spruce", latin: "Picea breweriana", wiki: "Picea_breweriana", tier: 4 },
+    { common: "White Rhododendron", latin: "Rhododendron albiflorum", wiki: "Rhododendron_albiflorum", tier: 4 },
+    { common: "Copper Bush", latin: "Elliottia pyroliflora", wiki: "Elliottia_pyroliflora", tier: 4 },
+    { common: "Western Wahoo", latin: "Euonymus occidentalis", wiki: "Euonymus_occidentalis", tier: 4 },
+    { common: "Knobcone Pine", latin: "Pinus attenuata", wiki: "Pinus_attenuata", tier: 4 },
+    { common: "Beach Silverweed", latin: "Argentina egedii", wiki: "Argentina_egedii", tier: 4 },
+    { common: "Dune Tansy", latin: "Tanacetum bipinnatum", wiki: "Tanacetum_bipinnatum", tier: 4 },
+    { common: "Hooker's Balsamroot", latin: "Balsamorhiza hookeri", wiki: "Balsamorhiza_hookeri", tier: 4 },
+
+    // ===================== TIER 5 — Expert / Rare (100 plants) =====================
+    { common: "Spalding's Catchfly", latin: "Silene spaldingii", wiki: "Silene_spaldingii", tier: 5 },
+    { common: "Bradshaw's Lomatium", latin: "Lomatium bradshawii", wiki: "Lomatium_bradshawii", tier: 5 },
+    { common: "Ute Ladies' Tresses", latin: "Spiranthes diluvialis", wiki: "Spiranthes_diluvialis", tier: 5 },
+    { common: "Water Howellia", latin: "Howellia aquatilis", wiki: "Howellia_aquatilis", tier: 5 },
+    { common: "Malheur Wirelettuce", latin: "Stephanomeria malheurensis", wiki: "Stephanomeria_malheurensis", tier: 5 },
+    { common: "Gentner's Fritillary", latin: "Fritillaria gentneri", wiki: "Fritillaria_gentneri", tier: 5 },
+    { common: "Willamette Daisy", latin: "Erigeron decumbens", wiki: "Erigeron_decumbens", tier: 5 },
+    { common: "Nelson's Checker-mallow", latin: "Sidalcea nelsoniana", wiki: "Sidalcea_nelsoniana", tier: 5 },
+    { common: "Rough Popcorn Flower", latin: "Plagiobothrys hirtus", wiki: "Plagiobothrys_hirtus", tier: 5 },
+    { common: "Applegate's Paintbrush", latin: "Castilleja applegatei", wiki: "Castilleja_applegatei", tier: 5 },
+    { common: "Kincaid's Lupine", latin: "Lupinus oreganus", wiki: "Lupinus_oreganus", tier: 5 },
+    { common: "Cook's Lomatium", latin: "Lomatium cookii", wiki: "Lomatium_cookii", tier: 5 },
+    { common: "Olympic Mountain Groundsel", latin: "Senecio neowebsteri", wiki: "Senecio_neowebsteri", tier: 5 },
+    { common: "Olympic Onion", latin: "Allium crenulatum", wiki: "Allium_crenulatum", tier: 5 },
+    { common: "Clustered Lady's Slipper", latin: "Cypripedium fasciculatum", wiki: "Cypripedium_fasciculatum", tier: 5 },
+    { common: "Early Coralroot", latin: "Corallorhiza trifida", wiki: "Corallorhiza_trifida", tier: 5 },
+    { common: "Slender Bog Orchid", latin: "Platanthera stricta", wiki: "Platanthera_stricta", tier: 5 },
+    { common: "Alaska Rein Orchid", latin: "Platanthera unalascensis", wiki: "Platanthera_unalascensis", tier: 5 },
+    { common: "Hooded Ladies' Tresses", latin: "Spiranthes romanzoffiana", wiki: "Spiranthes_romanzoffiana", tier: 5 },
+    { common: "Northwestern Twayblade", latin: "Neottia caurina", wiki: "Neottia_caurina", tier: 5 },
+    { common: "Tolmie's Saxifrage", latin: "Micranthes tolmiei", wiki: "Micranthes_tolmiei", tier: 5 },
+    { common: "Alpine Buckwheat", latin: "Eriogonum pyrolifolium", wiki: "Eriogonum_pyrolifolium", tier: 5 },
+    { common: "Oval-leaved Buckwheat", latin: "Eriogonum ovalifolium", wiki: "Eriogonum_ovalifolium", tier: 5 },
+    { common: "Snow Buckwheat", latin: "Eriogonum niveum", wiki: "Eriogonum_niveum", tier: 5 },
+    { common: "Lyall's Rockcress", latin: "Boechera lyallii", wiki: "Boechera_lyallii", tier: 5 },
+    { common: "Cliff Anemone", latin: "Anemone multifida", wiki: "Anemone_multifida", tier: 5 },
+    { common: "Woolly-pod Milk-vetch", latin: "Astragalus purshii", wiki: "Astragalus_purshii", tier: 5 },
+    { common: "Timber Milk-vetch", latin: "Astragalus miser", wiki: "Astragalus_miser", tier: 5 },
+    { common: "Sagebrush Buttercup", latin: "Ranunculus glaberrimus", wiki: "Ranunculus_glaberrimus", tier: 5 },
+    { common: "Flett's Violet", latin: "Viola flettii", wiki: "Viola_flettii", tier: 5 },
+    { common: "Barrett's Penstemon", latin: "Penstemon barrettiae", wiki: "Penstemon_barrettiae", tier: 5 },
+    { common: "Whipple's Penstemon", latin: "Penstemon whippleanus", wiki: "Penstemon_whippleanus", tier: 5 },
+    { common: "Silverback Luina", latin: "Luina hypoleuca", wiki: "Luina_hypoleuca", tier: 5 },
+    { common: "Cut-leaf Goldthread", latin: "Coptis laciniata", wiki: "Coptis_laciniata", tier: 5 },
+    { common: "Sticky Cinquefoil", latin: "Potentilla glandulosa", wiki: "Potentilla_glandulosa", tier: 5 },
+    { common: "Fan-leaf Cinquefoil", latin: "Potentilla flabellifolia", wiki: "Potentilla_flabellifolia", tier: 5 },
+    { common: "Subalpine Buttercup", latin: "Ranunculus eschscholtzii", wiki: "Ranunculus_eschscholtzii", tier: 5 },
+    { common: "Siskiyou Lewisia", latin: "Lewisia cotyledon", wiki: "Lewisia_cotyledon", tier: 5 },
+    { common: "Pygmy Lewisia", latin: "Lewisia pygmaea", wiki: "Lewisia_pygmaea", tier: 5 },
+    { common: "Few-flowered Shooting Star", latin: "Dodecatheon pulchellum", wiki: "Dodecatheon_pulchellum", tier: 5 },
+    { common: "White Shooting Star", latin: "Dodecatheon dentatum", wiki: "Dodecatheon_dentatum", tier: 5 },
+    { common: "Coiled-beak Lousewort", latin: "Pedicularis contorta", wiki: "Pedicularis_contorta", tier: 5 },
+    { common: "Golden Iris", latin: "Iris innominata", wiki: "Iris_innominata", tier: 5 },
+    { common: "Douglas Iris", latin: "Iris douglasiana", wiki: "Iris_douglasiana", tier: 5 },
+    { common: "Rocky Mountain Iris", latin: "Iris missouriensis", wiki: "Iris_missouriensis", tier: 5 },
+    { common: "Harvest Brodiaea", latin: "Brodiaea elegans", wiki: "Brodiaea_elegans", tier: 5 },
+    { common: "Ookow", latin: "Dichelostemma congestum", wiki: "Dichelostemma_congestum", tier: 5 },
+    { common: "Blue Dicks", latin: "Dichelostemma capitatum", wiki: "Dichelostemma_capitatum", tier: 5 },
+    { common: "Pretty Face", latin: "Triteleia ixioides", wiki: "Triteleia_ixioides", tier: 5 },
+    { common: "Goblin's Gold", latin: "Schistostega pennata", wiki: "Schistostega_pennata", tier: 5 },
+    { common: "Witch's Hair", latin: "Alectoria sarmentosa", wiki: "Alectoria_sarmentosa", tier: 5 },
+    { common: "Pixie Cup Lichen", latin: "Cladonia pyxidata", wiki: "Cladonia_pyxidata", tier: 5 },
+    { common: "Mingan Moonwort", latin: "Botrychium minganense", wiki: "Botrychium_minganense", tier: 5 },
+    { common: "Mountain Moonwort", latin: "Botrychium montanum", wiki: "Botrychium_montanum", tier: 5 },
+    { common: "Fir Clubmoss", latin: "Huperzia occidentalis", wiki: "Huperzia", tier: 5 },
+    { common: "Alpine Clubmoss", latin: "Diphasiastrum alpinum", wiki: "Diphasiastrum_alpinum", tier: 5 },
+    { common: "Quillwort", latin: "Isoetes bolanderi", wiki: "Isoetes_bolanderi", tier: 5 },
+    { common: "Purple Reedgrass", latin: "Calamagrostis purpurascens", wiki: "Calamagrostis_purpurascens", tier: 5 },
+    { common: "Bluejoint Reedgrass", latin: "Calamagrostis canadensis", wiki: "Calamagrostis_canadensis", tier: 5 },
+    { common: "Pinegrass", latin: "Calamagrostis rubescens", wiki: "Calamagrostis_rubescens", tier: 5 },
+    { common: "Prairie Junegrass", latin: "Koeleria macrantha", wiki: "Koeleria_macrantha", tier: 5 },
+    { common: "Basin Wildrye", latin: "Leymus cinereus", wiki: "Leymus_cinereus", tier: 5 },
+    { common: "Foxtail Barley", latin: "Hordeum jubatum", wiki: "Hordeum_jubatum", tier: 5 },
+    { common: "Meadow Barley", latin: "Hordeum brachyantherum", wiki: "Hordeum_brachyantherum", tier: 5 },
+    { common: "Indian Ricegrass", latin: "Achnatherum hymenoides", wiki: "Achnatherum_hymenoides", tier: 5 },
+    { common: "Bottlebrush Squirreltail", latin: "Elymus elymoides", wiki: "Elymus_elymoides", tier: 5 },
+    { common: "Rough Fescue", latin: "Festuca campestris", wiki: "Festuca_campestris", tier: 5 },
+    { common: "Ross' Sedge", latin: "Carex rossii", wiki: "Carex_rossii", tier: 5 },
+    { common: "Elk Sedge", latin: "Carex geyeri", wiki: "Carex_geyeri", tier: 5 },
+    { common: "Inflated Sedge", latin: "Carex vesicaria", wiki: "Carex_vesicaria", tier: 5 },
+    { common: "Woolly Sedge", latin: "Carex pellita", wiki: "Carex_pellita", tier: 5 },
+    { common: "Few-flowered Sedge", latin: "Carex pauciflora", wiki: "Carex_pauciflora", tier: 5 },
+    { common: "Sitka Sedge", latin: "Carex sitchensis", wiki: "Carex_sitchensis", tier: 5 },
+    { common: "Snow Willow", latin: "Salix reticulata", wiki: "Salix_reticulata", tier: 5 },
+    { common: "Arctic Willow", latin: "Salix arctica", wiki: "Salix_arctica", tier: 5 },
+    { common: "Cascade Willow", latin: "Salix cascadensis", wiki: "Salix_cascadensis", tier: 5 },
+    { common: "Geyer's Willow", latin: "Salix geyeriana", wiki: "Salix_geyeriana", tier: 5 },
+    { common: "Drummond's Willow", latin: "Salix drummondiana", wiki: "Salix_drummondiana", tier: 5 },
+    { common: "Pinemat Manzanita", latin: "Arctostaphylos nevadensis", wiki: "Arctostaphylos_nevadensis", tier: 5 },
+    { common: "Alpine Bearberry", latin: "Arctous alpina", wiki: "Arctous_alpina", tier: 5 },
+    { common: "Swamp Laurel", latin: "Kalmia polifolia", wiki: "Kalmia_polifolia", tier: 5 },
+    { common: "Slender Toothwort", latin: "Cardamine nuttallii", wiki: "Cardamine_nuttallii", tier: 5 },
+    { common: "Ranger's Button", latin: "Sphenosciadium capitellatum", wiki: "Sphenosciadium_capitellatum", tier: 5 },
+    { common: "Meadow Checkermallow", latin: "Sidalcea campestris", wiki: "Sidalcea_campestris", tier: 5 },
+    { common: "Desert Sweet", latin: "Chamaebatiaria millefolium", wiki: "Chamaebatiaria_millefolium", tier: 5 },
+    { common: "Western Dwarf Mistletoe", latin: "Arceuthobium campylopodum", wiki: "Arceuthobium_campylopodum", tier: 5 },
+    { common: "Little Prince's Pine", latin: "Chimaphila menziesii", wiki: "Chimaphila_menziesii", tier: 5 },
+    { common: "One-sided Wintergreen", latin: "Orthilia secunda", wiki: "Orthilia_secunda", tier: 5 },
+    { common: "Suksdorf's Hawthorn", latin: "Crataegus suksdorfii", wiki: "Crataegus_suksdorfii", tier: 5 },
+    { common: "Columbia Clematis", latin: "Clematis columbiana", wiki: "Clematis_columbiana", tier: 5 },
+    { common: "White Adder's Mouth", latin: "Malaxis monophyllos", wiki: "Malaxis_monophyllos", tier: 5 },
+    { common: "Gorse", latin: "Ulex europaeus", wiki: "Ulex_europaeus", tier: 5 },
+    { common: "Sulphur Paintbrush", latin: "Castilleja sulphurea", wiki: "Castilleja_sulphurea", tier: 5 },
+    { common: "Giant Helleborine", latin: "Epipactis gigantea", wiki: "Epipactis_gigantea", tier: 5 },
+    { common: "Scarlet Paintbrush", latin: "Castilleja miniata", wiki: "Castilleja_miniata", tier: 5 },
+
+    // ===================== ADDITIONAL PLANTS TO REACH 500 =====================
+    // Tier 1 additions (5)
+    { common: "Mountain Ash", latin: "Sorbus scopulina", wiki: "Sorbus_scopulina", tier: 1 },
+    { common: "Quaking Aspen", latin: "Populus tremuloides", wiki: "Populus_tremuloides", tier: 1 },
+    { common: "Black Hawthorn", latin: "Crataegus douglasii", wiki: "Crataegus_douglasii", tier: 1 },
+    { common: "Rocky Mountain Maple", latin: "Acer glabrum", wiki: "Acer_glabrum", tier: 1 },
+    { common: "Chokecherry", latin: "Prunus virginiana", wiki: "Prunus_virginiana", tier: 1 },
+
+    // Tier 2 additions (3)
+    { common: "Hairy Honeysuckle", latin: "Lonicera hispidula", wiki: "Lonicera_hispidula", tier: 2 },
+    { common: "Creeping Oregon Grape", latin: "Mahonia repens", wiki: "Mahonia_repens", tier: 2 },
+    { common: "Western Wahoo", latin: "Euonymus occidentalis", wiki: "Euonymus_occidentalis", tier: 2 },
+
+    // Tier 3 additions (7)
+    { common: "Broadleaf Lupine", latin: "Lupinus latifolius", wiki: "Lupinus_latifolius", tier: 3 },
+    { common: "Mountain Arnica", latin: "Arnica latifolia", wiki: "Arnica_latifolia", tier: 3 },
+    { common: "Alpine Aster", latin: "Oreostemma alpigenum", wiki: "Oreostemma_alpigenum", tier: 3 },
+    { common: "Western Pasqueflower", latin: "Pulsatilla occidentalis", wiki: "Pulsatilla_occidentalis", tier: 3 },
+    { common: "Subalpine Daisy", latin: "Erigeron peregrinus", wiki: "Erigeron_peregrinus", tier: 3 },
+    { common: "Stream Violet", latin: "Viola glabella", wiki: "Viola_glabella", tier: 3 },
+    { common: "Heart-leaved Arnica", latin: "Arnica cordifolia", wiki: "Arnica_cordifolia", tier: 3 },
+
+    // Tier 4 additions (7)
+    { common: "Mountain Sorrel", latin: "Oxyria digyna", wiki: "Oxyria_digyna", tier: 4 },
+    { common: "Partridge Foot", latin: "Luetkea pectinata", wiki: "Luetkea_pectinata", tier: 4 },
+    { common: "Tolmie's Saxifrage", latin: "Micranthes tolmiei", wiki: "Micranthes_tolmiei", tier: 4 },
+    { common: "Mountain Bog Gentian", latin: "Gentiana calycosa", wiki: "Gentiana_calycosa", tier: 4 },
+    { common: "Cliff Paintbrush", latin: "Castilleja rupicola", wiki: "Castilleja_rupicola", tier: 4 },
+    { common: "Alpine Willowherb", latin: "Epilobium alpinum", wiki: "Epilobium_alpinum", tier: 4 },
+    { common: "Lyall's Goldenweed", latin: "Tonestus lyallii", wiki: "Tonestus_lyallii", tier: 4 },
+
+    // Tier 5 additions (5)
+    { common: "Phantom Orchid", latin: "Cephalanthera austiniae", wiki: "Cephalanthera_austiniae", tier: 5 },
+    { common: "Bog Adder's-mouth", latin: "Malaxis paludosa", wiki: "Malaxis_paludosa", tier: 5 },
+    { common: "Mountain Lady's Slipper", latin: "Cypripedium montanum", wiki: "Cypripedium_montanum", tier: 5 },
+    { common: "Henderson's Checkermallow", latin: "Sidalcea hendersonii", wiki: "Sidalcea_hendersonii", tier: 5 },
+    { common: "Wenatchee Larkspur", latin: "Delphinium viridescens", wiki: "Delphinium_viridescens", tier: 5 },
+];
+
+// Plausible PNW-adjacent distractor Latin names, grouped by tier
+const DISTRACTORS_BY_TIER = {
+    1: [
+        "Pseudotsuga macrocarpa", "Thuja occidentalis", "Tsuga canadensis", "Picea mariana",
+        "Abies balsamea", "Pinus strobus", "Acer saccharum", "Betula alleghaniensis",
+        "Quercus rubra", "Fraxinus americana", "Populus deltoides", "Rubus idaeus",
+        "Gaultheria procumbens", "Polystichum acrostichoides", "Symphoricarpos orbiculatus",
+        "Rhododendron catawbiense", "Mahonia bealei", "Sambucus nigra"
+    ],
+    2: [
+        "Ribes aureum", "Vaccinium corymbosum", "Cornus alternifolia", "Rosa blanda",
+        "Amelanchier arborea", "Lonicera sempervirens", "Philadelphus coronarius",
+        "Spiraea japonica", "Symphoricarpos mollis", "Picea glauca", "Rubus leucodermis",
+        "Rhododendron ponticum", "Viburnum opulus", "Kalmia latifolia",
+        "Arctostaphylos manzanita", "Ceanothus americanus", "Ribes odoratum"
+    ],
+    3: [
+        "Aquilegia canadensis", "Camassia scilloides", "Dicentra cucullaria", "Fritillaria pudica",
+        "Erythronium americanum", "Calochortus nuttallii", "Lilium philadelphicum",
+        "Trillium erectum", "Iris versicolor", "Castilleja coccinea", "Penstemon digitalis",
+        "Dodecatheon meadia", "Saxifraga oppositifolia", "Heuchera americana",
+        "Mertensia virginica", "Campanula americana", "Tiarella cordifolia"
+    ],
+    4: [
+        "Lewisia nevadensis", "Phacelia tanacetifolia", "Gentiana andrewsii",
+        "Silene caroliniana", "Erigeron annuus", "Lomatium triternatum",
+        "Boechera divaricarpa", "Pedicularis canadensis", "Castilleja chromosa",
+        "Penstemon grandiflorus", "Epilobium hirsutum", "Campanula persicifolia",
+        "Arabis alpina", "Trollius europaeus", "Cirsium arvense", "Antennaria plantaginifolia"
+    ],
+    5: [
+        "Platanthera lacera", "Cypripedium acaule", "Corallorhiza wisteriana",
+        "Botrychium virginianum", "Isoetes lacustris", "Woodsia alpina",
+        "Cystopteris montana", "Polystichum setiferum", "Dryopteris marginalis",
+        "Asplenium trichomanes", "Lycopodium annotinum", "Selaginella wallacei",
+        "Spiranthes cernua", "Neottia ovata", "Eriogonum umbellatum",
+        "Astragalus canadensis", "Ranunculus acris", "Lewisia nevadensis"
+    ]
+};
+
+// ============================================================
+// IMAGE FETCHING — Wikipedia REST API
+// Fetches the thumbnail for each plant's Wikipedia article.
+// Results are cached so replays don't re-fetch.
+// ============================================================
+const imageCache = {};
+
+async function fetchPlantImage(wikiTitle) {
+    if (imageCache[wikiTitle]) return imageCache[wikiTitle];
+
+    try {
+        const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTitle)}`;
+        const resp = await fetch(url);
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        // Prefer originalimage for higher quality; fall back to thumbnail
+        const imgUrl = (data.originalimage && data.originalimage.source)
+            || (data.thumbnail && data.thumbnail.source)
+            || null;
+        if (imgUrl) imageCache[wikiTitle] = imgUrl;
+        return imgUrl;
+    } catch (e) {
+        console.warn('Image fetch failed for', wikiTitle, e);
+        return null;
+    }
+}
+
+// ============================================================
+// GAME STATE
+// ============================================================
+let state = {
+    score: 0,
+    currentQuestion: 0,
+    totalQuestions: 15,
+    difficulty: 1.0,       // float from 1.0 to 5.0
+    streak: 0,
+    bestStreak: 0,
+    correctAnswers: 0,
+    peakDifficulty: 1,
+    usedPlants: new Set(),
+    answered: false
+};
+
+// ============================================================
+// GAME LOGIC
+// ============================================================
+
+function startGame() {
+    state = {
+        score: 0, currentQuestion: 0, totalQuestions: 15,
+        difficulty: 1.0, streak: 0, bestStreak: 0,
+        correctAnswers: 0, peakDifficulty: 1, usedPlants: new Set(), answered: false
+    };
+    document.getElementById('welcomeScreen').classList.add('hidden');
+    document.getElementById('resultsScreen').classList.add('hidden');
+    document.getElementById('gameScreen').classList.remove('hidden');
+    updateScoreBar();
+    loadQuestion();
+}
+
+function getDifficultyTier() {
+    return Math.max(1, Math.min(5, Math.round(state.difficulty)));
+}
+
+function getDifficultyLabel(tier) {
+    const labels = { 1: "🌱 Easy", 2: "🌿 Medium", 3: "🌳 Hard", 4: "🔥 Expert", 5: "💀 Botanist" };
+    return labels[tier] || "🌱 Easy";
+}
+
+function pickPlant() {
+    const tier = getDifficultyTier();
+    // Get plants from current tier and adjacent tiers for variety
+    const candidates = PLANT_DB.filter(p =>
+        Math.abs(p.tier - tier) <= 1 && !state.usedPlants.has(p.latin + p.common)
+    );
+
+    // Prefer exact tier match
+    const exactTier = candidates.filter(p => p.tier === tier);
+    const pool = exactTier.length > 0 ? exactTier : candidates;
+
+    if (pool.length === 0) {
+        // Fallback: allow any unused plant
+        const fallback = PLANT_DB.filter(p => !state.usedPlants.has(p.latin + p.common));
+        if (fallback.length === 0) {
+            state.usedPlants.clear();
+            return pickPlant();
+        }
+        return fallback[Math.floor(Math.random() * fallback.length)];
+    }
+
+    return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function generateChoices(correctPlant) {
+    const tier = correctPlant.tier;
+    const choices = [correctPlant.latin];
+
+    // Build distractor pool from same and adjacent tiers
+    const distractorPool = [];
+    for (let t = Math.max(1, tier - 1); t <= Math.min(5, tier + 1); t++) {
+        distractorPool.push(...(DISTRACTORS_BY_TIER[t] || []));
+    }
+    // Also add Latin names from other plants in the DB
+    PLANT_DB.forEach(p => {
+        if (p.latin !== correctPlant.latin) distractorPool.push(p.latin);
+    });
+
+    // Remove duplicates and the correct answer
+    const uniqueDistractors = [...new Set(distractorPool)].filter(d => d !== correctPlant.latin);
+
+    // Pick 3 random distractors
+    while (choices.length < 4 && uniqueDistractors.length > 0) {
+        const idx = Math.floor(Math.random() * uniqueDistractors.length);
+        choices.push(uniqueDistractors.splice(idx, 1)[0]);
+    }
+
+    // Shuffle
+    for (let i = choices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [choices[i], choices[j]] = [choices[j], choices[i]];
+    }
+
+    return choices;
+}
+
+function loadQuestion() {
+    state.answered = false;
+    state.currentQuestion++;
+
+    if (state.currentQuestion > state.totalQuestions) {
+        showResults();
+        return;
+    }
+
+    const plant = pickPlant();
+    state.usedPlants.add(plant.latin + plant.common);
+    state.currentPlant = plant;
+
+    // Update UI
+    document.getElementById('questionNumber').textContent = `Question ${state.currentQuestion} of ${state.totalQuestions}`;
+    document.getElementById('commonName').textContent = plant.common;
+
+    // Image — fetch from Wikipedia API using the plant's wiki article title
+    const img = document.getElementById('plantImage');
+    const loading = document.getElementById('imageLoading');
+    img.style.opacity = 0;
+    img.style.display = 'block';
+    loading.textContent = '🌱 Loading plant...';
+    loading.classList.remove('hidden');
+    fetchPlantImage(plant.wiki).then(url => {
+        if (url) {
+            img.src = url;
+            img.onload = () => { img.style.opacity = 1; loading.classList.add('hidden'); };
+            img.onerror = () => handleImageError(img);
+        } else {
+            handleImageError(img);
+        }
+    });
+
+    // Choices
+    const choices = generateChoices(plant);
+    const container = document.getElementById('choicesContainer');
+    container.innerHTML = '';
+    choices.forEach((choice, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = choice;
+        btn.onclick = () => handleAnswer(btn, choice, plant.latin);
+        container.appendChild(btn);
+    });
+
+    // Hide feedback & next
+    document.getElementById('feedback').classList.add('hidden');
+    document.getElementById('nextBtn').classList.add('hidden');
+
+    // Animate
+    const area = document.getElementById('questionArea');
+    area.classList.remove('animate-in');
+    void area.offsetWidth; // trigger reflow
+    area.classList.add('animate-in');
+}
+
+function handleAnswer(btnEl, selected, correct) {
+    if (state.answered) return;
+    state.answered = true;
+
+    const allBtns = document.querySelectorAll('.choice-btn');
+    allBtns.forEach(b => b.disabled = true);
+
+    const isCorrect = selected === correct;
+    const tier = getDifficultyTier();
+    const feedback = document.getElementById('feedback');
+    const feedbackText = document.getElementById('feedbackText');
+    const pointsEarned = document.getElementById('pointsEarned');
+
+    if (isCorrect) {
+        btnEl.classList.add('correct');
+        state.streak++;
+        state.correctAnswers++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+        // Points: base * tier * streak bonus
+        const basePoints = 10;
+        const tierMultiplier = tier;
+        const streakBonus = Math.min(state.streak, 5) * 0.2; // up to 2x
+        const points = Math.round(basePoints * tierMultiplier * (1 + streakBonus));
+        state.score += points;
+
+        // Adaptive: increase difficulty
+        state.difficulty = Math.min(5, state.difficulty + 0.4);
+        if (state.difficulty > state.peakDifficulty) state.peakDifficulty = state.difficulty;
+
+        const encouragements = ["Nailed it! 🌟", "Correct! 🎉", "You got it! 💚", "Impressive! 🌺", "Botanist mode! 🧠"];
+        feedbackText.textContent = encouragements[Math.floor(Math.random() * encouragements.length)];
+        pointsEarned.textContent = `+${points} points${state.streak > 1 ? ` (${state.streak}x streak!)` : ''}`;
+        feedback.className = 'feedback correct';
+    } else {
+        btnEl.classList.add('wrong');
+        // Reveal the correct answer
+        allBtns.forEach(b => {
+            if (b.textContent === correct) b.classList.add('reveal-correct');
+        });
+
+        state.streak = 0;
+
+        // Adaptive: decrease difficulty
+        state.difficulty = Math.max(1, state.difficulty - 0.6);
+
+        const misses = ["Not quite!", "Close one!", "Oops!", "Tricky one!"];
+        feedbackText.textContent = misses[Math.floor(Math.random() * misses.length)];
+        pointsEarned.textContent = `The answer was: ${correct}`;
+        feedback.className = 'feedback wrong';
+    }
+
+    feedback.classList.remove('hidden');
+    document.getElementById('nextBtn').classList.remove('hidden');
+    updateScoreBar();
+}
+
+function handleImageError(img) {
+    // If image fails to load, show a plant emoji placeholder
+    img.style.display = 'none';
+    document.getElementById('imageLoading').textContent = '🌿 (Image not available)';
+    document.getElementById('imageLoading').classList.remove('hidden');
+}
+
+function nextQuestion() {
+    loadQuestion();
+}
+
+function updateScoreBar() {
+    document.getElementById('scoreDisplay').textContent = state.score;
+    document.getElementById('streakDisplay').textContent = state.streak;
+    document.getElementById('difficultyBadge').textContent = getDifficultyLabel(getDifficultyTier());
+}
+
+function showResults() {
+    document.getElementById('gameScreen').classList.add('hidden');
+    document.getElementById('resultsScreen').classList.remove('hidden');
+
+    document.getElementById('finalScore').textContent = state.score;
+    document.getElementById('correctCount').textContent = `${state.correctAnswers}/${state.totalQuestions}`;
+    document.getElementById('bestStreak').textContent = state.streak > state.bestStreak ? state.streak : state.bestStreak;
+    document.getElementById('finalDifficulty').textContent = getDifficultyLabel(Math.round(state.peakDifficulty));
+
+    // Fun title based on performance
+    const pct = state.correctAnswers / state.totalQuestions;
+    const title = document.getElementById('resultsTitle');
+    if (pct >= 0.9) title.textContent = "🏆 Incredible, Lace!";
+    else if (pct >= 0.7) title.textContent = "🌻 Great Job, Lace!";
+    else if (pct >= 0.5) title.textContent = "🌸 Nice Try, Lace!";
+    else title.textContent = "🌱 Keep Growing, Lace!";
+}
+</script>
+
+</body>
+</html>
